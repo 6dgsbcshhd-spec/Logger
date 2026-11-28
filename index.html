@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Panel</title>
+    <title>Panel</title>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
     <style>
@@ -11,13 +11,12 @@
         .container { max-width: 1100px; margin: 0 auto; }
         .card { background: #1e293b; padding: 20px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #334155; }
         input { width: 100%; padding: 10px; margin: 5px 0; border: 1px solid #334155; border-radius: 6px; background: #0f172a; color: #e2e8f0; box-sizing: border-box; }
-        button { padding: 10px 20px; background: #3b82f6; color: #fff; border: 0; border-radius: 6px; font-weight: 600; cursor: pointer; margin-top: 10px; }
+        button { padding: 10px 20px; background: #3b82f6; color: #fff; border: 0; border-radius: 6px; font-weight: 600; cursor: pointer; margin-top: 10px; width: 100%;}
         button:hover { background: #2563eb; }
         table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 15px; }
         th, td { padding: 10px; border-bottom: 1px solid #334155; text-align: left; word-break: break-all; vertical-align: top; }
         th { background: #0f172a; position: sticky; top: 0; }
         .link-box { background: #064e3b; padding: 12px; border-radius: 6px; margin-top: 12px; word-break: break-all; border: 1px solid #059669; }
-        .status { color: #10b981; font-weight: bold; margin-bottom: 10px; display: none; }
     </style>
 </head>
 <body>
@@ -25,13 +24,12 @@
     <h2>Генератор ссылок</h2>
     <div class="card">
         <input type="text" id="targetUrl" placeholder="Куда перекинуть (например, https://vk.com)">
-        <input type="text" id="label" placeholder="Название (например, VK Login)">
+        <input type="text" id="label" placeholder="Название (например, VK)">
         <button onclick="createLink()">Создать ссылку</button>
         <div id="result"></div>
     </div>
 
     <h2>Логи (реальное время)</h2>
-    <div class="status" id="status">Подключено к базе</div>
     <div class="card" style="overflow-x: auto;">
         <table id="logsTable">
             <thead>
@@ -65,10 +63,8 @@
     firebase.initializeApp(firebaseConfig);
     const db = firebase.firestore();
     
-    // Правильный путь для GitHub Pages
-    const BASE_URL = window.location.href.replace('index.html', '').replace(/\/$/, '');
-    
-    document.getElementById('status').style.display = 'block';
+    // Путь для GitHub Pages
+    const BASE_URL = window.location.href.split('index.html')[0].replace(/\/$/, '');
 
     function createLink() {
         const target = document.getElementById('targetUrl').value.trim();
@@ -76,7 +72,8 @@
         if(!target) return alert('Введи целевую ссылку');
 
         const code = Math.random().toString(36).substring(2, 9);
-        
+        document.getElementById('result').innerHTML = '<div style="color:#fbbf24; margin-top:10px;">Стучимся в базу...</div>';
+
         db.collection('links').doc(code).set({
             target: target,
             label: label,
@@ -86,7 +83,9 @@
             document.getElementById('result').innerHTML = `<div class="link-box">Твоя ссылка:<br><b><a href="${fullUrl}" target="_blank" style="color:#a7f3d0">${fullUrl}</a></b></div>`;
             document.getElementById('targetUrl').value = '';
             document.getElementById('label').value = '';
-        }).catch(e => alert('Ошибка базы: ' + e.message));
+        }).catch(e => {
+            document.getElementById('result').innerHTML = `<div style="color:#f87171; background:#450a0a; padding:10px; border-radius:6px; margin-top:10px; font-weight:bold;">Ошибка: ${e.message}</div>`;
+        });
     }
 
     db.collection('captures').orderBy('createdAt', 'desc').limit(100)
@@ -112,7 +111,7 @@
             `;
         });
       }, (error) => {
-          document.getElementById('logsBody').innerHTML = `<tr><td colspan="6" style="color:#f87171">Ошибка: ${error.message}</td></tr>`;
+          document.getElementById('logsBody').innerHTML = `<tr><td colspan="6" style="color:#f87171; font-weight:bold;">Ошибка чтения базы: ${error.message}</td></tr>`;
       });
 </script>
 </body>
