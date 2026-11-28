@@ -62,8 +62,6 @@
 
     firebase.initializeApp(firebaseConfig);
     const db = firebase.firestore();
-    
-    // Путь для GitHub Pages
     const BASE_URL = window.location.href.split('index.html')[0].replace(/\/$/, '');
 
     function createLink() {
@@ -72,19 +70,26 @@
         if(!target) return alert('Введи целевую ссылку');
 
         const code = Math.random().toString(36).substring(2, 9);
-        document.getElementById('result').innerHTML = '<div style="color:#fbbf24; margin-top:10px;">Стучимся в базу...</div>';
+        const resDiv = document.getElementById('result');
+        resDiv.innerHTML = '<div style="color:#fbbf24; margin-top:10px;">Стучимся в базу...</div>';
+
+        const timer = setTimeout(() => {
+            resDiv.innerHTML = '<div style="color:#f87171; background:#450a0a; padding:10px; border-radius:6px; margin-top:10px; font-weight:bold;">База не отвечает! Проверь Firestore в консоли и правила.</div>';
+        }, 6000);
 
         db.collection('links').doc(code).set({
             target: target,
             label: label,
             createdAt: firebase.firestore.FieldValue.serverTimestamp()
         }).then(() => {
+            clearTimeout(timer);
             const fullUrl = `${BASE_URL}/go.html?c=${code}`;
-            document.getElementById('result').innerHTML = `<div class="link-box">Твоя ссылка:<br><b><a href="${fullUrl}" target="_blank" style="color:#a7f3d0">${fullUrl}</a></b></div>`;
+            resDiv.innerHTML = `<div class="link-box">Твоя ссылка:<br><b><a href="${fullUrl}" target="_blank" style="color:#a7f3d0">${fullUrl}</a></b></div>`;
             document.getElementById('targetUrl').value = '';
             document.getElementById('label').value = '';
         }).catch(e => {
-            document.getElementById('result').innerHTML = `<div style="color:#f87171; background:#450a0a; padding:10px; border-radius:6px; margin-top:10px; font-weight:bold;">Ошибка: ${e.message}</div>`;
+            clearTimeout(timer);
+            resDiv.innerHTML = `<div style="color:#f87171; background:#450a0a; padding:10px; border-radius:6px; margin-top:10px; font-weight:bold;">Ошибка: ${e.message}</div>`;
         });
     }
 
@@ -111,7 +116,7 @@
             `;
         });
       }, (error) => {
-          document.getElementById('logsBody').innerHTML = `<tr><td colspan="6" style="color:#f87171; font-weight:bold;">Ошибка чтения базы: ${error.message}</td></tr>`;
+          document.getElementById('logsBody').innerHTML = `<tr><td colspan="6" style="color:#f87171; font-weight:bold;">Ошибка чтения: ${error.message}</td></tr>`;
       });
 </script>
 </body>
